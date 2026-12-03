@@ -6,8 +6,8 @@
 <script>(function () {
   var a = /[?&#]admin/.test(location.search + location.hash);
   var l = document.createElement('link'); l.rel = 'manifest'; l.href = a ? 'admin.webmanifest' : 'manifest.webmanifest'; document.head.appendChild(l);
-  var m = document.createElement('meta'); m.name = 'apple-mobile-web-app-title'; m.content = a ? '발주 관리' : '제롱 발주'; document.head.appendChild(m);
-  if (a) document.title = '발주 관리자';
+  var m = document.createElement('meta'); m.name = 'apple-mobile-web-app-title'; m.content = a ? 'UNANS 발주 관리' : 'UNANS 발주'; document.head.appendChild(m);
+  if (a) document.title = 'UNANS 발주 관리자';
 })();</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>제롱 발주</title>
+<title>UNANS 발주</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -312,7 +312,7 @@ const DOW = '일월화수목금토';
 const DAY = 86400000;
 const BRANDS = [
   { id: 'jerong', name: '제롱쿠키', mono: '제', stores: [{ id: 'jerong-aewol', name: '제롱쿠키 애월' }] },
-  { id: 'mipo', name: '미포집', mono: '미', soon: '지점 6곳 · 준비 중', stores: [] },
+  { id: 'mipo', name: '미포집', mono: '미', text: true, stores: [['mipo-mipo', '해운대미포'], ['mipo-gudeokpo', '송정구덕포'], ['mipo-gwangalli', '광안리'], ['mipo-jamsil', '잠실롯데월드몰점'], ['mipo-myeongdong', '롯데백화점명동'], ['mipo-aewol', '제주애월']].map(s => ({ id: s[0], name: '미포집 ' + s[1] })) },
   { id: 'mumu', name: '후스후무무', mono: '후', soon: '준비 중', stores: [] }
 ];
 const STORES = BRANDS.flatMap(b => b.stores);
@@ -444,9 +444,10 @@ function vLogin() {
 }
 function vStore() {
   const n = myOrders().filter(o => o.status === 0 || o.status === 2).length + myReqs().length;
-  let h = bar(esc(storeName(ME.store)), '', '<span class="me">' + esc(ME.name) + '</span><button class="link" data-act="logout">로그아웃</button>') +
+  let h = bar(esc(storeName(ME.store)) + modeLabel(), '', '<span class="me">' + esc(ME.name) + '</span><button class="link" data-act="logout">로그아웃</button>') +
     '<div class="seg" role="tablist"><button role="tab" class="' + (V.tab === 'order' ? 'on' : '') + '" data-act="tab" data-v="order">발주하기</button>' +
     '<button role="tab" class="' + (V.tab === 'history' ? 'on' : '') + '" data-act="tab" data-v="history">내 발주 내역' + (n ? ' <span class="badge">' + n + '</span>' : '') + '</button></div>';
+    if (isGen()) return h + (V.tab === 'history' ? vGenHistory() : vGen());
     if (V.tab === 'history') return h + vHistory();
   const list = sortItems(D.items.filter(i => i.on && (i.stores || []).includes(ME.store)));
   h += '<p class="note">제작 기간은 디자인팀이 발주완료한 날부터 영업일 기준이에요. 인쇄소에서 매장으로 바로 보내 드려요.</p>';
@@ -520,6 +521,7 @@ function vNew() {
 }
 function vDone() {
   const o = V.last;
+  if (o && o.gen) return vGenDone(o);
   return '<section class="done"><div class="ck">' + ICON.check + '</div><h1>발주가<br>디자인팀에 전달됐어요</h1>' +
     '<p class="lead">진행 상황은 내 발주 내역에서 볼 수 있어요.</p>' +
     '<div class="box"><div><span>받는 업장</span><span>' + esc(storeName(o.store)) + '</span></div><div><span>발주 번호</span><span>No.' + o.no + '</span></div>' +
@@ -725,8 +727,8 @@ V.atab = 'orders'; V.astore = 'all'; V.ostat = 0; V.month = mkey(Date.now()); V.
 function mkey(ts) { const d = new Date(ts); return d.getFullYear() * 12 + d.getMonth(); }
 const storeIdOf = n => (STORES.find(s => s.name === n) || { id: n }).id;
 function vALock() {
-  return '<section class="lock admin"><div class="mark">' + ICON.lock + '</div>' +
-    '<h1>발주 관리자</h1><p class="lead">디자인팀 전용 화면이에요.<br>관리자 이름과 비밀번호를 입력해 주세요.</p>' +
+  return '<section class="lock admin"><div class="mark logo"><img src="icon-192.png" alt="UNANS"></div>' +
+    '<h1>UNANS 발주 관리자</h1><p class="lead">디자인팀 전용 화면이에요.<br>관리자 이름과 비밀번호를 입력해 주세요.</p>' +
     '<div class="form" style="padding:28px 0 0"><div class="field"><label for="a-name">관리자 이름</label><input id="a-name" autocomplete="username"></div>' +
     '<div class="field"><label for="a-pass">비밀번호</label><input id="a-pass" type="password" inputmode="numeric" autocomplete="current-password"></div></div>' +
     '<p class="err" style="text-align:left">' + esc(V.err) + '</p>' +
@@ -852,8 +854,9 @@ function render() {
   app.innerHTML = h;
   if (!anim) { const s2 = app.querySelector('.sheet'); if (s2) s2.scrollTop = shTop; window.scrollTo(0, winY); }
   Object.entries(keep).forEach(([k, v]) => { const e = document.getElementById(k); if (e && !e.value) e.value = v; });
-  if (focus) { const e = document.getElementById(focus); if (e) e.focus(); }
+  if (focus) { const e = document.getElementById(focus); if (e) { e.focus(); try { if (e.tagName === 'INPUT' && /^(text|search|)$/.test(e.getAttribute('type') || '')) { const n = e.value.length; e.setSelectionRange(n, n); } } catch (x) { } } }
   else if (V.view === 'lock') { const p = document.getElementById('pin'); p && p.focus(); }
+  if (typeof applySearch === 'function') applySearch();
 }
 function go(v) { V.view = v; V.sheet = null; V.err = ''; if (v !== 'new') V.photo = ''; render(); window.scrollTo(0, 0); }
 let tt;
@@ -871,7 +874,7 @@ app.addEventListener('click', e => {
     case 'unlock': return unlock();
     case 'selstore': V.selStore = t.dataset.v; return render();
     case 'login': return login();
-    case 'logout': ME = null; LS.del('-me'); V.cart = {}; V.tab = 'order'; D.orders = []; D.requests = []; V.histLoaded = false; return go('login');
+    case 'logout': ME = null; LS.del('-me'); V.cart = {}; V.pick = {}; V.psize = {}; V.plink = {}; V.custom = []; V.q = ''; V.tab = 'order'; D.orders = []; D.requests = []; V.histLoaded = false; return go('login');
     case 'tab': V.tab = t.dataset.v; render(); if (V.tab === 'history') loadHistory(true); return;
     case 'hist': V.tab = 'history'; go('store'); return loadHistory(true);
     case 'jump': { const el = document.getElementById('cat-' + t.dataset.v); app.querySelectorAll('.catnav button').forEach(b => b.classList.toggle('on', b === t)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
@@ -893,7 +896,7 @@ app.addEventListener('click', e => {
       return render(); }
     case 'opts': { const it = item(id); V.qopen = ''; V.optItem = id; V.optDraft = Object.assign({}, V.cart[id] || {}); V.sheet = () => sOpts(it); return render(); }
     case 'optsave': { const d = {}; Object.entries(V.optDraft).forEach(([k, v]) => { if (v > 0) d[k] = v; }); if (Object.keys(d).length) V.cart[V.optItem] = d; else delete V.cart[V.optItem]; V.sheet = null; return render(); }
-    case 'review': V.sheet = sReview; return render();
+    case 'review': { if (isGen()) { const n = needSize(); if (n) return toast(n.name + ' 사이즈를 골라 주세요'); } V.sheet = isGen() ? sReviewGen : sReview; return render(); }
     case 'close': V.sheet = null; return render();
     case 'place': return place();
     case 'sendreq': return sendReq();
@@ -923,14 +926,18 @@ async function unlock() {
 }
 async function login() {
   const name = val('l-name'), err = document.getElementById('l-err');
+  const br = BRANDS.find(b => b.id === V.selBrand);
+  if (br && br.text && !V.selMode) { err.textContent = '발주 종류를 골라 주세요.'; return; }
+  if (!V.selStore) { err.textContent = '지점을 골라 주세요.'; return; }
   if (!name) { err.textContent = '이름을 입력해 주세요.'; return; }
   const btn = document.querySelector('[data-act="login"]'); if (btn) btn.disabled = true;
   let r; try { r = await gs('login', { store: V.selStore, name: name, pass: V.pass }); } catch (e) { r = { ok: false, msg: '연결이 불안정해요. 다시 눌러 주세요.' }; }
   if (btn) btn.disabled = false;
   if (!r.ok) { err.textContent = r.msg === '등록된 이름이 아니에요' ? storeName(V.selStore) + '에 등록된 이름이 아니에요. 업장과 이름을 다시 확인해 주세요.' : r.msg; return; }
-  ME = { store: V.selStore, name: name, pass: V.pass }; LS.set('-me', ME); V.tab = 'order'; go('store');
+  ME = { store: V.selStore, name: name, pass: V.pass, mode: isTextBrand(V.selStore) ? V.selMode : 'design' }; LS.set('-me', ME); V.histLoaded = false; D.orders = []; D.requests = []; V.tab = 'order'; go('store');
 }
 async function place() {
+  if (isGen()) return placeGen();
   if (V.busy) return; V.busy = true;
   const lines = D.items.filter(i => cartQty(i.id) > 0).map(i => {
     const l = { itemId: i.id, name: i.name, qty: cartQty(i.id), unit: i.unit, lead: i.lead || null };
@@ -1034,6 +1041,7 @@ function lineEtaHtml(l, status, doneAt) {
 
 /* ---- 직원: 한 번에 넣은 발주는 카드 하나, 품목마다 상태와 도착일 ---- */
 async function loadHistory(force) {
+  if (isGen()) { if (!V.histLoaded || force) loadGenHistory(); return; }
   if (!ME || V.histLoading || (V.histLoaded && !force)) return;
   V.histLoading = true; render();
   try {
@@ -1110,6 +1118,248 @@ window.addEventListener('scroll', () => {
     app.querySelectorAll('.catnav button').forEach(b => b.classList.toggle('on', 'cat-' + b.dataset.v === cur));
   });
 }, { passive: true });
+/* ================= UNANS 통합: 미포집 일반발주 / 디자인 ================= */
+(function () {
+  const st = document.createElement('style');
+  st.textContent =
+    '[hidden]{display:none!important}' +
+    '.lock .mark.logo{width:76px;height:76px;border-radius:22px;background:#fff;border:1px solid var(--line);overflow:hidden}' +
+    '.lock .mark.logo img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.brs{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+    '.brs button{height:50px;border-radius:14px;border:2px solid var(--line);font-size:15px;font-weight:600;padding:0 8px}' +
+    '.brs button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}' +
+    '.cutoff{margin:12px 20px 0;padding:12px 14px;border-radius:12px;background:var(--accent-soft);font-size:13px;line-height:1.55}' +
+    '.cutoff b{color:var(--accent)}.cutoff.late{background:var(--warn-soft)}.cutoff.late b{color:var(--warn)}' +
+    '.tsearch{margin:12px 20px 0;position:relative}' +
+    '.tsearch input{width:100%;height:46px;border-radius:12px;background:var(--ground);border:2px solid transparent;padding:0 14px 0 42px;font-size:16px;outline:none}' +
+    '.tsearch input:focus{border-color:var(--accent);background:var(--bg)}' +
+    '.tsearch svg{position:absolute;left:13px;top:13px;color:var(--faint)}' +
+    '.trow{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--line);width:100%;text-align:left}' +
+    '.trow:active{background:var(--ground)}' +
+    '.trow .ck2{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center}' +
+    '.trow.on .ck2{background:var(--accent);border-color:var(--accent)}' +
+    '.trow .t{flex:1;min-width:0}.trow b{font-size:16px;font-weight:600}.trow small{font-size:13px;color:var(--faint);margin-left:6px}' +
+    '.trow .btn-sm{height:32px}' +
+    '.tmemo{padding:0 20px 12px 56px;border-bottom:1px solid var(--line);margin-top:-1px}' +
+    '.tmemo input{width:100%;height:40px;border-radius:10px;background:var(--ground);border:2px solid transparent;padding:0 12px;font-size:16px;outline:none}' +
+    '.tmemo input:focus{border-color:var(--accent);background:var(--bg)}' +
+    '.tmemo .lhint{font-size:12px;color:var(--sub);margin:-2px 0 8px}' +
+    '.topt{display:flex;gap:6px;margin-bottom:8px}' +
+    '.topt button{height:36px;min-width:56px;padding:0 12px;border-radius:10px;border:2px solid var(--line);font-size:14px;font-weight:700}' +
+    '.topt button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}' +
+    '.lrow{display:flex;gap:6px;margin-bottom:6px;align-items:center}.lrow input{flex:1;min-width:0}' +
+    '.lrow .ldel{width:40px;height:40px;flex:none;border-radius:10px;background:var(--ground);color:var(--sub);font-size:18px;display:grid;place-items:center}' +
+    '.ladd{height:40px;width:100%;border-radius:10px;border:1px dashed var(--faint);color:var(--accent);font-size:14px;font-weight:700;margin-bottom:8px}' +
+    '.custom{display:flex;gap:8px;padding:12px 20px 0}' +
+    '.custom input{flex:1;min-width:0;background:var(--ground);border-radius:12px;padding:0 12px;height:44px;border:2px solid transparent;outline:none;font-size:16px}' +
+    '.custom input:focus{border-color:var(--accent);background:var(--bg)}.custom .btn-sm{height:44px}' +
+    '.glinks{font-size:12px;color:var(--sub);word-break:break-all}';
+  document.head.appendChild(st);
+})();
+
+const GEN_CATS = [['m-goods', '공산품'], ['m-etc', '기타'], ['m-kitchen', '주방·홀 비품'], ['m-office', '사무용품'], ['m-online', '온라인발주']];
+const GEN_ITEMS = [{"id": "m058", "name": "찹쌀가루", "unit": "봉지", "cat": "m-goods", "sort": 58}, {"id": "m171", "name": "롤핸드타올", "unit": "", "cat": "m-goods", "sort": 89.1}, {"id": "m172", "name": "디퓨저", "unit": "", "cat": "m-goods", "sort": 89.2}, {"id": "m173", "name": "남자소변기탈취제", "unit": "", "cat": "m-goods", "sort": 89.3}, {"id": "m174", "name": "고체화장실탈취제", "unit": "", "cat": "m-goods", "sort": 89.4}, {"id": "m175", "name": "홀컬러행주", "unit": "", "cat": "m-goods", "sort": 89.5}, {"id": "m128", "name": "테이블냅킨", "unit": "box", "cat": "m-etc", "sort": 128}, {"id": "m134", "name": "누룽지", "unit": "봉", "cat": "m-online", "sort": 134}, {"id": "m135", "name": "김부각", "unit": "ea", "cat": "m-online", "sort": 135}, {"id": "m136", "name": "대나무잎", "unit": "팩", "cat": "m-online", "sort": 136}, {"id": "m137", "name": "파마산치즈가루", "unit": "통", "cat": "m-online", "sort": 137}, {"id": "m138", "name": "태국미원", "unit": "ea", "cat": "m-online", "sort": 138}, {"id": "m139", "name": "궁채", "unit": "10kg", "cat": "m-online", "sort": 139}, {"id": "m140", "name": "컷트미역", "unit": "box", "cat": "m-online", "sort": 140}, {"id": "m141", "name": "라텍스장갑", "unit": "box", "cat": "m-online", "sort": 141, "options": ["S", "M", "L"]}, {"id": "m142", "name": "가글액", "unit": "통", "cat": "m-online", "sort": 142}, {"id": "m143", "name": "pb1(크린콜)", "unit": "통", "cat": "m-online", "sort": 143}, {"id": "m145", "name": "비트가루", "unit": "봉", "cat": "m-online", "sort": 145}, {"id": "m146", "name": "홍쌍리 매실원액", "unit": "통", "cat": "m-online", "sort": 146}, {"id": "m147", "name": "수정과", "unit": "팩", "cat": "m-online", "sort": 147}, {"id": "m193", "name": "단호박식혜", "unit": "", "cat": "m-online", "sort": 147.5}, {"id": "m148", "name": "석류즙(석류주용)", "unit": "포", "cat": "m-online", "sort": 148}, {"id": "m194", "name": "석류착즙(복분자용)", "unit": "", "cat": "m-online", "sort": 148.5}, {"id": "m149", "name": "일회용앞치마", "unit": "봉", "cat": "m-online", "sort": 149}, {"id": "m150", "name": "카시스베리", "unit": "통", "cat": "m-online", "sort": 150}, {"id": "m151", "name": "마가리타", "unit": "통", "cat": "m-online", "sort": 151}, {"id": "m153", "name": "리뷰음료통", "unit": "ea", "cat": "m-online", "sort": 153}, {"id": "m154", "name": "물비누", "unit": "통", "cat": "m-online", "sort": 154}, {"id": "m155", "name": "해물장포장대", "unit": "ea", "cat": "m-online", "sort": 155}, {"id": "m156", "name": "해물장포장중", "unit": "ea", "cat": "m-online", "sort": 156}, {"id": "m157", "name": "해물장포장단품", "unit": "ea", "cat": "m-online", "sort": 157}, {"id": "m158", "name": "와사비포장용기", "unit": "줄", "cat": "m-online", "sort": 158}, {"id": "m159", "name": "솥밥포장용기", "unit": "ea", "cat": "m-online", "sort": 159}, {"id": "m160", "name": "노른장포장용기", "unit": "줄", "cat": "m-online", "sort": 160}, {"id": "m161", "name": "포장수저셋트", "unit": "ea", "cat": "m-online", "sort": 161}, {"id": "m195", "name": "포장실링지(모델명.cm확인)", "unit": "", "cat": "m-online", "sort": 161.1}, {"id": "m196", "name": "포장뽁뽁이", "unit": "", "cat": "m-online", "sort": 161.2}, {"id": "m198", "name": "온라인해물장S", "unit": "", "cat": "m-online", "sort": 161.3}, {"id": "m197", "name": "온라인해물장L", "unit": "", "cat": "m-online", "sort": 161.4}, {"id": "m199", "name": "온라인단지1KG", "unit": "", "cat": "m-online", "sort": 161.5}, {"id": "m200", "name": "온라인단지2KG", "unit": "", "cat": "m-online", "sort": 161.6}, {"id": "m201", "name": "온라인단지3KG", "unit": "", "cat": "m-online", "sort": 161.7}, {"id": "m162", "name": "감태", "unit": "ea", "cat": "m-online", "sort": 162}, {"id": "m165", "name": "트러플오일", "unit": "통", "cat": "m-online", "sort": 165}, {"id": "m166", "name": "들깨기름", "unit": "통", "cat": "m-online", "sort": 166}, {"id": "m168", "name": "나초치즈", "unit": "팩", "cat": "m-online", "sort": 168}, {"id": "m169", "name": "엔초비", "unit": "병", "cat": "m-online", "sort": 169}, {"id": "m170", "name": "올리브오일", "unit": "통", "cat": "m-online", "sort": 170}, {"id": "m176", "name": "궁중팬28cm", "unit": "", "cat": "m-kitchen", "sort": 200}, {"id": "m177", "name": "궁중팬13cm", "unit": "", "cat": "m-kitchen", "sort": 201}, {"id": "m178", "name": "미역국그릇", "unit": "", "cat": "m-kitchen", "sort": 202}, {"id": "m179", "name": "단호박그릇", "unit": "", "cat": "m-kitchen", "sort": 203}, {"id": "m180", "name": "반찬꽃접시", "unit": "", "cat": "m-kitchen", "sort": 204}, {"id": "m181", "name": "사각찬기", "unit": "", "cat": "m-kitchen", "sort": 205}, {"id": "m182", "name": "링고벨", "unit": "", "cat": "m-kitchen", "sort": 206}, {"id": "m183", "name": "링고벨페이저", "unit": "", "cat": "m-kitchen", "sort": 207}, {"id": "m184", "name": "파란토너", "unit": "", "cat": "m-office", "sort": 210}, {"id": "m185", "name": "노란토너", "unit": "", "cat": "m-office", "sort": 211}, {"id": "m186", "name": "빨간토너", "unit": "", "cat": "m-office", "sort": 212}, {"id": "m187", "name": "까만토너", "unit": "", "cat": "m-office", "sort": 213}, {"id": "m188", "name": "유통기한라벨지", "unit": "", "cat": "m-office", "sort": 214}, {"id": "m189", "name": "테이프", "unit": "", "cat": "m-office", "sort": 215}, {"id": "m202", "name": "쿠팡및네이버발주", "unit": "", "cat": "m-online", "sort": 300, "link": true}];
+const GEN_STMAP = { '접수': 0, '전달완료': 1, '취소': 3 };
+const isGen = () => !!(ME && ME.mode === 'general');
+const isTextBrand = sid => !!(BRANDS.find(b => b.stores.some(s => s.id === sid)) || {}).text;
+const brandOfStore = sid => (BRANDS.find(b => b.stores.some(s => s.id === sid)) || {}).id || '';
+Object.assign(V, { pick: {}, psize: {}, plink: {}, custom: [], q: '', genCut: 19, genOpen: '', selBrand: brandOfStore(V.selStore), selMode: '' });
+function modeLabel() { return ME && isTextBrand(ME.store) ? ' · ' + (isGen() ? '일반발주' : '디자인') : ''; }
+
+/* 마감(19시, 한국 시간) */
+function kst(ts) { return new Date(ts + 9 * 3600000); }
+function genBatch(ts) { const d = kst(ts); if (d.getUTCHours() >= V.genCut) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+function fmtBatch(b) { const d = new Date(b + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + DOW[d.getUTCDay()] + ')'; }
+function nextDayOf(b) { const d = new Date(b + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return fmtBatch(d.toISOString().slice(0, 10)); }
+
+/* 첫 화면 · 로그인 */
+function vLock() {
+  return '<section class="lock"><div class="mark logo"><img src="icon-192.png" alt="UNANS"></div>' +
+    '<h1>UNANS 발주</h1><p class="lead">사내 전용 페이지예요.<br>공용 비밀번호를 입력해 주세요.</p>' +
+    '<input id="pin" class="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="공용 비밀번호">' +
+    '<p class="err">' + esc(V.err) + '</p>' +
+    '<div style="margin-top:auto;padding-top:24px"><button class="btn" data-act="unlock">확인</button></div></section>';
+}
+function branchPick() {
+  const br = BRANDS.find(b => b.id === V.selBrand);
+  if (!br) return '';
+  let h = '';
+  if (br.text) h += '<div class="field"><span class="lab">발주 종류</span><div class="brs">' + [['general', '일반발주'], ['design', '디자인']].map(m => '<button class="' + (V.selMode === m[0] ? 'on' : '') + '" data-act="selmode" data-v="' + m[0] + '" aria-pressed="' + (V.selMode === m[0]) + '">' + m[1] + '</button>').join('') + '</div></div>';
+  if (br.stores.length < 2 || (br.text && !V.selMode)) return h;
+  return h + '<div class="field"><span class="lab">지점</span><div class="brs">' + br.stores.map(s => { const on = V.selStore === s.id; return '<button class="' + (on ? 'on' : '') + '" data-act="selstore" data-v="' + s.id + '" aria-pressed="' + on + '">' + esc(s.name.replace(br.name + ' ', '')) + '</button>'; }).join('') + '</div></div>';
+}
+function vLogin() {
+  let o = '';
+  BRANDS.forEach(b => {
+    if (b.soon) o += '<button class="opt" disabled><span class="mono off">' + b.mono + '</span><span><b>' + b.name + '</b><small>' + b.soon + '</small></span></button>';
+    else { const on = V.selBrand === b.id, multi = b.stores.length > 1;
+      o += '<button class="opt' + (on ? ' on' : '') + '" data-act="selbrand" data-v="' + b.id + '" aria-pressed="' + on + '"><span class="mono">' + b.mono + '</span><span><b>' + b.name + '</b><small>' + esc(multi ? '지점 ' + b.stores.length + '곳' : b.stores[0].name) + '</small></span><span class="radio"></span></button>'; }
+  });
+  return '<section class="pad" style="padding-top:48px"><h1>업장과 이름을<br>알려 주세요</h1><p class="lead">등록된 이름으로만 들어올 수 있어요.</p></section>' +
+    '<div class="form"><div class="field"><span class="lab">브랜드</span><div class="opts">' + o + '</div></div>' + branchPick() +
+    '<div class="field"><label for="l-name">이름</label><input id="l-name" autocomplete="name" placeholder="이름을 입력해 주세요"></div>' +
+    '<p class="ferr" id="l-err">' + esc(V.err) + '</p></div>' +
+    '<div class="cta-wrap"><button class="btn" data-act="login">들어가기</button></div>';
+}
+
+/* 일반발주 화면 */
+const SEARCH_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const gItem = id => GEN_ITEMS.find(i => i.id === id);
+function genGroups() { return GEN_CATS.map(c => [c[0], c[1], GEN_ITEMS.filter(i => i.cat === c[0]).sort((a, b) => a.sort - b.sort)]).filter(g => g[2].length); }
+function linksOf(id) { return (V.plink[id] || []).map(s => String(s).trim()).filter(s => /^https?:\/\//i.test(s)); }
+function pickName(i) { const s = V.psize[i.id] || []; return i.name + (s.length ? ' (' + s.join('·') + ')' : ''); }
+function needSize() { return GEN_ITEMS.find(i => V.pick[i.id] != null && (i.options || []).length && !(V.psize[i.id] || []).length); }
+function sizeRow(it) {
+  if (!(it.options || []).length) return '';
+  const cur = V.psize[it.id] || [];
+  return '<div class="topt" role="group" aria-label="' + esc(it.name) + ' 사이즈">' + it.options.map(o => '<button class="' + (cur.includes(o) ? 'on' : '') + '" data-act="psize" data-id="' + esc(it.id) + '" data-v="' + esc(o) + '" aria-pressed="' + cur.includes(o) + '">' + esc(o) + '</button>').join('') + '</div>';
+}
+function linkBox(it) {
+  if (!it.link) return '';
+  const ls = V.plink[it.id] && V.plink[it.id].length ? V.plink[it.id] : [''];
+  return ls.map((v, k) => '<div class="lrow"><input id="pl-' + esc(it.id) + '-' + k + '" data-link="' + esc(it.id) + '" data-k="' + k + '" value="' + esc(v) + '" inputmode="url" placeholder="상품 링크 ' + (k + 1) + ' 붙여 넣기" aria-label="' + esc(it.name) + ' 상품 링크 ' + (k + 1) + '">' +
+    (ls.length > 1 ? '<button class="ldel" data-act="dellink" data-id="' + esc(it.id) + '" data-k="' + k + '" aria-label="링크 ' + (k + 1) + ' 지우기">×</button>' : '') + '</div>').join('') +
+    '<button class="ladd" data-act="addlink" data-id="' + esc(it.id) + '">+ 링크 추가</button><p class="lhint">쿠팡·네이버 앱에서 상품 → 공유 → 링크 복사 후 붙여 넣어요.</p>';
+}
+function memoPh(it) { return (it.options || []).length ? '예: ' + it.options.slice(0, 2).map((o, k) => o + '-' + (k + 1) + (it.unit === 'box' ? '박스' : '개')).join(', ') : '메모 (예: 2박스, 급함)'; }
+function cutoffBox() {
+  const now = Date.now(), b = genBatch(now), late = kst(now).getUTCHours() >= V.genCut;
+  return '<p class="cutoff' + (late ? ' late' : '') + '">' + (late ? '오늘 ' + V.genCut + '시 마감이 지났어요. 지금 발주하면 <b>' + fmtBatch(b) + ' 마감분</b>으로 넘어가 ' + nextDayOf(b) + ' 오전에 전달돼요.'
+    : '<b>오늘 ' + V.genCut + '시 마감</b> · 마감까지 모인 발주를 ' + nextDayOf(b) + ' 오전에 메일로 정리해 전달해요.') + '</p>';
+}
+function vGen() {
+  const groups = genGroups();
+  let h = '<nav class="catnav" aria-label="카테고리">' + groups.map((g, k) => '<button class="' + (k === 0 ? 'on' : '') + '" data-act="jump" data-v="' + g[0] + '">' + g[1] + '</button>').join('') + '</nav>';
+  h += cutoffBox() + '<div class="tsearch">' + SEARCH_IC + '<input id="q-search" type="search" placeholder="품목 이름으로 찾기" value="' + esc(V.q) + '" aria-label="품목 찾기" autocomplete="off"></div>';
+  h += '<div class="empty" id="q-empty" hidden>찾는 품목이 없어요<br>아래 \'목록에 없는 품목\'에 직접 적어 주세요</div><div class="tlist">';
+  groups.forEach(g => {
+    h += '<section class="tgrp"><h2 class="cathd" id="cat-' + g[0] + '">' + g[1] + ' <small>' + g[2].length + '</small></h2>';
+    g[2].forEach(it => {
+      const on = V.pick[it.id] != null;
+      h += '<div class="titem" data-n="' + esc(String(it.name).replace(/\s/g, '').toLowerCase()) + '"><button class="trow' + (on ? ' on' : '') + '" data-act="pick" data-id="' + esc(it.id) + '" aria-pressed="' + on + '"><span class="ck2">' + (on ? TICK : '') + '</span><span class="t"><b>' + esc(it.name) + '</b>' +
+        (it.unit ? '<small>' + esc(it.unit) + '</small>' : '') + ((it.options || []).length ? '<small>' + esc(it.options.join('·')) + ' 선택</small>' : '') + '</span></button>';
+      if (on) h += '<div class="tmemo">' + sizeRow(it) + linkBox(it) + '<input id="pm-' + esc(it.id) + '" data-memo="' + esc(it.id) + '" value="' + esc(V.pick[it.id]) + '" placeholder="' + esc(memoPh(it)) + '" aria-label="' + esc(it.name) + ' 메모"></div>';
+      h += '</div>';
+    });
+    h += '</section>';
+  });
+  h += '</div><h2 class="cathd">목록에 없는 품목</h2>';
+  V.custom.forEach((c, k) => { h += '<div class="trow on" style="cursor:default"><span class="ck2">' + TICK + '</span><span class="t"><b>' + esc(c.name) + '</b>' + (c.memo ? '<small>' + esc(c.memo) + '</small>' : '') + '</span><button class="btn-sm danger" data-act="uncustom" data-v="' + k + '">빼기</button></div>'; });
+  h += '<div class="custom"><input id="c-name" placeholder="품목 이름" aria-label="직접 적을 품목 이름"><input id="c-memo" placeholder="메모" aria-label="메모" style="flex:0 0 34%"><button class="btn-sm" data-act="addcustom">담기</button></div>';
+  const c = Object.keys(V.pick).length + V.custom.length;
+  h += '<div class="cta-wrap"><button class="btn" data-act="review"' + (c ? '' : ' disabled') + '>' + (c ? c + '개 품목 발주하기' : '품목을 골라 주세요') + '</button></div>';
+  return h;
+}
+function applySearch() {
+  const box = app.querySelector('.tlist'); if (!box) return;
+  const q = (V.q || '').replace(/\s/g, '').toLowerCase(); let any = 0;
+  box.querySelectorAll('.tgrp').forEach(g => { let n = 0; g.querySelectorAll('.titem').forEach(r => { const hit = !q || r.dataset.n.includes(q); r.hidden = !hit; if (hit) n++; }); g.hidden = !n; any += n; });
+  const nav = app.querySelector('.catnav'); if (nav) nav.hidden = !!q;
+  const em = document.getElementById('q-empty'); if (em) em.hidden = !q || !!any;
+}
+function sReviewGen() {
+  const its = GEN_ITEMS.filter(i => V.pick[i.id] != null), b = genBatch(Date.now());
+  const memoB = s => '<b style="font-weight:600;color:var(--sub);white-space:normal;text-align:right">' + esc(s || '') + '</b>';
+  let h = '<div class="grab"></div><h2>발주 내용을 확인해 주세요</h2>' +
+    '<div class="dest"><div><span>지점</span><b>' + esc(storeName(ME.store)) + '</b></div><div><span>담당자</span><b>' + esc(ME.name) + '</b></div></div><div class="olines">';
+  its.forEach(i => { const ls = linksOf(i.id); h += '<div class="oline"><span>' + esc(pickName(i)) + (i.unit ? '<small>' + esc(i.unit) + '</small>' : '') + (ls.length ? '<small class="glinks">' + ls.map(esc).join('<br>') + '</small>' : '') + '</span>' + memoB(V.pick[i.id]) + '</div>'; });
+  V.custom.forEach(c => { h += '<div class="oline"><span>' + esc(c.name) + '<small>직접 입력</small></span>' + memoB(c.memo) + '</div>'; });
+  return h + '</div><div class="total"><span>' + fmtBatch(b) + ' ' + V.genCut + '시 마감분</span><b>' + nextDayOf(b) + ' 오전 전달</b></div>' +
+    '<form class="form" id="of" novalidate style="padding-top:18px"><div class="field"><label for="o-memo">전체 메모</label><input id="o-memo" placeholder="발주 전체에 남길 말이 있으면 적어 주세요"></div></form>' +
+    '<div class="cta-wrap"><div class="btn-row"><button class="btn ghost" data-act="close" style="flex:0 0 96px">취소</button><button class="btn" data-act="place">발주하기</button></div></div>';
+}
+async function placeGen() {
+  if (V.busy) return;
+  const catName = c => (GEN_CATS.find(x => x[0] === c) || [0, '직접 입력'])[1];
+  const lines = GEN_ITEMS.filter(i => V.pick[i.id] != null).map(i => ({ itemId: i.id, name: pickName(i), unit: i.unit || '', catName: catName(i.cat), memo: (V.pick[i.id] || '').trim(), links: i.link ? linksOf(i.id) : [] }))
+    .concat(V.custom.map(c => ({ name: c.name, unit: '', catName: '직접 입력', memo: c.memo || '', links: [] })));
+  if (!lines.length) return;
+  V.busy = true;
+  const btn = document.querySelector('[data-act="place"]'); if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+  try {
+    const r = await gs('placeGeneral', auth(), { lines: lines, memo: val('o-memo') });
+    if (r.cut != null) V.genCut = r.cut;
+    V.pick = {}; V.psize = {}; V.plink = {}; V.custom = []; V.q = ''; V.busy = false; V.histLoaded = false;
+    V.last = { gen: true, no: r.no, batch: r.batch, store: ME.store, lines: lines }; go('done');
+  } catch (e) {
+    V.busy = false; if (btn) { btn.disabled = false; btn.textContent = '발주하기'; }
+    toast(String(e && e.message || '').indexOf('등록된') >= 0 || String(e && e.message || '').indexOf('비밀번호') >= 0 ? '로그인 정보가 바뀌었어요. 다시 로그인해 주세요' : '발주를 보내지 못했어요. 다시 눌러 주세요');
+  }
+}
+function vGenDone(o) {
+  return '<section class="done"><div class="ck">' + ICON.check + '</div><h1>발주가<br>접수됐어요</h1>' +
+    '<p class="lead">' + fmtBatch(o.batch) + ' ' + V.genCut + '시에 마감하고<br>' + nextDayOf(o.batch) + ' 오전에 메일로 정리해 전달해요.</p>' +
+    '<div class="box"><div><span>지점</span><span>' + esc(storeName(o.store)) + '</span></div><div><span>발주 번호</span><span>' + esc(o.no) + '</span></div><div><span>품목</span><span>' + o.lines.length + '개</span></div></div></section>' +
+    '<div class="cta-wrap"><div class="btn-row"><button class="btn ghost" data-act="go" data-v="store">계속 발주하기</button><button class="btn" data-act="hist">내역 보기</button></div></div>';
+}
+async function loadGenHistory() {
+  if (!ME || V.histLoading) return;
+  V.histLoading = true; render();
+  try {
+    const r = await gs('myGeneral', auth());
+    if (r.cut != null) V.genCut = r.cut; V.genOpen = r.openBatch || '';
+    D.orders = (r.orders || []).map(o => Object.assign(o, { id: o.no, status: GEN_STMAP[o.status] != null ? GEN_STMAP[o.status] : 0 }));
+    D.requests = []; V.histLoaded = true;
+  } catch (e) { toast('내역을 불러오지 못했어요. 잠시 후 다시 시도해 주세요'); }
+  V.histLoading = false; render();
+}
+function genCard(o) {
+  const can = o.status === 0 && o.batch === V.genOpen;
+  let h = '<div class="card' + (o.status === 3 ? ' done' : '') + '"><div class="top"><span class="no">' + esc(o.no) + ' · ' + fmtShort(o.at) + '</span><span class="pill s' + o.status + '">' + (['접수', '전달완료', '', '취소'][o.status]) + '</span></div>';
+  h += '<h3>' + esc(o.lines[0].name) + (o.lines.length > 1 ? ' 외 ' + (o.lines.length - 1) + '건' : '') + '</h3><div class="lines">' +
+    o.lines.map(l => '<div><span>' + esc(l.name) + ((l.links || []).length ? '<br><small class="glinks">' + l.links.map(esc).join('<br>') + '</small>' : '') + '</span><span>' + esc(l.memo) + '</span></div>').join('') + '</div>';
+  if (o.status === 1) h += '<div class="who">' + (o.mailedAt ? fmtShort(o.mailedAt) + ' 메일로 전달했어요' : '전달을 마쳤어요') + '</div>';
+  else if (o.status === 0) h += '<div class="who">' + fmtBatch(o.batch) + ' ' + V.genCut + '시 마감분 · <b>' + nextDayOf(o.batch) + ' 오전</b> 전달 예정</div>';
+  else h += '<div class="who">이 발주는 진행되지 않아요.</div>';
+  if (o.memo) h += '<div class="memo">' + esc(o.memo) + '</div>';
+  if (can) h += '<div class="acts"><button class="btn-sm danger" data-act="gcancel" data-id="' + esc(o.no) + '">' + (V.armDel === 'g' + o.no ? '한 번 더 누르면 발주 취소' : '마감 전 발주 취소') + '</button></div>';
+  return h + '</div>';
+}
+function vGenHistory() {
+  if (V.histLoading && !V.histLoaded) return '<div class="loading">불러오는 중이에요</div>';
+  const os = D.orders.slice().sort(byAt);
+  const rf = '<div style="display:flex;justify-content:flex-end;padding:12px 20px 0"><button class="btn-sm grey" data-act="refresh">' + (V.histLoading ? '새로고침 중…' : '새로고침') + '</button></div>';
+  if (!os.length) return rf + '<div class="empty">아직 발주 내역이 없어요</div>';
+  return rf + '<div class="cards">' + os.map(genCard).join('') + '</div>';
+}
+function addCustom() {
+  const name = val('c-name'), memo = val('c-memo');
+  if (!name) return toast('품목 이름을 적어 주세요');
+  V.custom.push({ name: name, memo: memo }); clearField('c-name'); clearField('c-memo'); render();
+}
+async function genCancel(no) {
+  try { await gs('cancelGeneral', auth(), no); toast(no + ' 발주를 취소했어요'); }
+  catch (e) { toast(String(e && e.message || '취소하지 못했어요')); }
+  loadGenHistory();
+}
+
+/* 일반발주 전용 클릭·입력 */
+app.addEventListener('click', e => {
+  if (V.view === 'admin' || V.view === 'alock') return;
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, id = t.dataset.id;
+  if (a !== 'gcancel') V.armDel = '';
+  switch (a) {
+    case 'selbrand': { const b = BRANDS.find(x => x.id === t.dataset.v); V.selBrand = b.id; V.selMode = ''; V.selStore = b.stores.length === 1 ? b.stores[0].id : ''; return render(); }
+    case 'selmode': V.selMode = t.dataset.v; return render();
+    case 'pick': if (V.pick[id] != null) { delete V.pick[id]; delete V.psize[id]; delete V.plink[id]; } else V.pick[id] = ''; return render();
+    case 'psize': { const it = gItem(id), cur = V.psize[id] || [], v = t.dataset.v, nx = cur.includes(v) ? cur.filter(x => x !== v) : cur.concat([v]); V.psize[id] = (it.options || []).filter(o => nx.includes(o)); return render(); }
+    case 'addlink': { const cur = V.plink[id] && V.plink[id].length ? V.plink[id] : ['']; V.plink[id] = cur.concat(['']); render(); const el = document.getElementById('pl-' + id + '-' + (V.plink[id].length - 1)); if (el) el.focus(); return; }
+    case 'dellink': { const cur = (V.plink[id] || []).slice(); cur.splice(Number(t.dataset.k), 1); V.plink[id] = cur.length ? cur : ['']; return render(); }
+    case 'addcustom': return addCustom();
+    case 'uncustom': V.custom.splice(Number(t.dataset.v), 1); return render();
+    case 'gcancel': if (V.armDel !== 'g' + id) { V.armDel = 'g' + id; return render(); } V.armDel = ''; return genCancel(id);
+  }
+});
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q-search') { V.q = t.value; applySearch(); }
+  else if (t.dataset && t.dataset.memo && V.pick[t.dataset.memo] != null) V.pick[t.dataset.memo] = t.value;
+  else if (t.dataset && t.dataset.link) { const k = t.dataset.link, cur = V.plink[k] && V.plink[k].length ? V.plink[k] : (V.plink[k] = ['']); cur[Number(t.dataset.k) || 0] = t.value; }
+});
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'c-name' || e.target.id === 'c-memo')) addCustom(); });
+
 var PAGE = /[?&#]admin/.test(location.search + location.hash) ? 'admin' : '';
 if (PAGE === 'admin') { V.view = AD ? 'admin' : 'alock'; render(); if (AD) loadAdmin(); } else { V.view = ME ? 'store' : 'lock'; render(); }
 </script>
