@@ -1,0 +1,548 @@
+[
+ {
+  "id": "j01",
+  "cat": "sticker",
+  "name": "맛표기 스티커",
+  "spec": "유포지 · 유광코팅 · 24.5×18mm · 맛별 개별 재단",
+  "unit": "개",
+  "min": 2000,
+  "per": "맛별 최소 2,000개",
+  "lead": 8,
+  "leadLabel": "10일",
+  "photo": "img/flavor.jpg",
+  "optLabel": "맛",
+  "options": [
+   {
+    "id": "f01",
+    "name": "무화과",
+    "sub": "Fig"
+   },
+   {
+    "id": "f02",
+    "name": "우도땅콩",
+    "sub": "Udo Peanut"
+   },
+   {
+    "id": "f03",
+    "name": "구좌당근",
+    "sub": "Gujwa Carrot"
+   },
+   {
+    "id": "f04",
+    "name": "흑임자",
+    "sub": "Black Sesame Seed"
+   },
+   {
+    "id": "f05",
+    "name": "바질",
+    "sub": "Basil"
+   },
+   {
+    "id": "f06",
+    "name": "귤",
+    "sub": "Mandarin"
+   },
+   {
+    "id": "f07",
+    "name": "커피",
+    "sub": "Coffee"
+   },
+   {
+    "id": "f08",
+    "name": "제주말차",
+    "sub": "Jeju Matcha"
+   },
+   {
+    "id": "f09",
+    "name": "백년초 초코",
+    "sub": "Prickly Pear Chocolate"
+   },
+   {
+    "id": "f10",
+    "name": "말차 코코넛",
+    "sub": "Matcha Coconut"
+   },
+   {
+    "id": "f11",
+    "name": "백년초",
+    "sub": "Prickly Pear"
+   },
+   {
+    "id": "f12",
+    "name": "제주바다소금",
+    "sub": "Jeju Sea Salt"
+   },
+   {
+    "id": "f13",
+    "name": "초콜렛",
+    "sub": "Chocolate"
+   },
+   {
+    "id": "f14",
+    "name": "대추야자",
+    "sub": "Date"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 1
+ },
+ {
+  "id": "j02",
+  "cat": "sticker",
+  "name": "제롱 은박지 스티커",
+  "spec": "유포지 · 무광은박 · 도무송 · 1장 8개 배치",
+  "unit": "개",
+  "min": 20000,
+  "per": "종류별 최소 20,000개",
+  "lead": 10,
+  "leadLabel": "2주",
+  "photo": "img/foil.jpg",
+  "optLabel": "색상",
+  "options": [
+   {
+    "id": "c1",
+    "name": "파란색"
+   },
+   {
+    "id": "c2",
+    "name": "은색"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 2
+ },
+ {
+  "id": "j03",
+  "cat": "sticker",
+  "name": "각대 봉인 스티커",
+  "spec": "도무송 113×48mm · 단면",
+  "unit": "매",
+  "min": 200,
+  "per": "200매부터",
+  "lead": 5,
+  "leadLabel": "일주일",
+  "photo": "img/seal.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 3
+ },
+ {
+  "id": "j04",
+  "cat": "sticker",
+  "name": "각대 봉투 스티커 (물방울)",
+  "spec": "도무송 68×73mm · 단면",
+  "unit": "매",
+  "min": 200,
+  "per": "종류별 200매부터",
+  "lead": 5,
+  "leadLabel": "일주일",
+  "photo": "img/drop.jpg",
+  "optLabel": "색상",
+  "options": [
+   {
+    "id": "w1",
+    "name": "은색"
+   },
+   {
+    "id": "w2",
+    "name": "흰색"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 4
+ },
+ {
+  "id": "j05",
+  "cat": "pkg",
+  "name": "4구 패키지 박스",
+  "spec": "CS10 · 홀로그램박 · 백박 · 음각형압",
+  "unit": "개",
+  "min": 2000,
+  "per": "2,000개부터",
+  "lead": 22,
+  "leadLabel": "약 한 달",
+  "photo": "img/box1.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 5
+ },
+ {
+  "id": "j06",
+  "cat": "pkg",
+  "name": "트레싱지 (4구 패키지용)",
+  "spec": "고급지 특수지 펄지 · 202×78mm · 양면",
+  "unit": "매",
+  "min": 1000,
+  "per": "1,000매부터",
+  "lead": 10,
+  "leadLabel": "2주 이상",
+  "leadPlus": true,
+  "photo": "img/tr202.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 6
+ },
+ {
+  "id": "j07",
+  "cat": "pkg",
+  "name": "트레싱지 (틴케이스용)",
+  "spec": "고급지 특수지 펄지 · 152×104mm · 양면",
+  "unit": "매",
+  "min": 1000,
+  "per": "1,000매부터",
+  "lead": 10,
+  "leadLabel": "2주 이상",
+  "leadPlus": true,
+  "photo": "img/tr152.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 7
+ },
+ {
+  "id": "j08",
+  "cat": "pkg",
+  "name": "쇼핑백",
+  "spec": "230×145×210mm · Pantone 2175C · 무광코팅 · 홀로그램 박",
+  "unit": "매",
+  "min": 2000,
+  "per": "2,000매부터",
+  "lead": 22,
+  "leadLabel": "약 한 달",
+  "photo": "img/bag.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 8
+ },
+ {
+  "id": "j10",
+  "cat": "pkg",
+  "name": "칵테일 냅킨",
+  "spec": "칵테일 인쇄 냅킨 · 군청",
+  "unit": "개",
+  "min": 10000,
+  "per": "10,000개부터",
+  "lead": 22,
+  "leadLabel": "한 달 이상",
+  "leadPlus": true,
+  "photo": "img/napkin.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 10
+ },
+ {
+  "id": "j11",
+  "cat": "pkg",
+  "name": "먹는방법 엽서",
+  "spec": "고급지 112×82mm",
+  "unit": "매",
+  "min": 200,
+  "per": "디자인별 200매부터",
+  "lead": 8,
+  "leadLabel": "10일",
+  "photo": "img/post_pg.jpg",
+  "optLabel": "디자인",
+  "options": [
+   {
+    "id": "p1",
+    "name": "제롱",
+    "photo": "img/post_jl.jpg"
+   },
+   {
+    "id": "p2",
+    "name": "풍경",
+    "photo": "img/post_pg.jpg"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 11
+ },
+ {
+  "id": "j12",
+  "cat": "pkg",
+  "name": "틴케이스 사각 (S112)",
+  "spec": "사각 틴케이스",
+  "unit": "개",
+  "min": 50,
+  "per": "디자인별 50개부터",
+  "lead": 5,
+  "leadLabel": "3~5일",
+  "photo": "img/s112_pg.jpg",
+  "optLabel": "디자인",
+  "options": [
+   {
+    "id": "t1",
+    "name": "풍경",
+    "photo": "img/s112_pg.jpg"
+   },
+   {
+    "id": "t2",
+    "name": "캐릭터",
+    "photo": "img/s112_ch.jpg"
+   },
+   {
+    "id": "t3",
+    "name": "돌고래",
+    "photo": "img/s112_dol.jpg"
+   },
+   {
+    "id": "t4",
+    "name": "파사드",
+    "photo": "img/s112_fa.jpg"
+   },
+   {
+    "id": "t5",
+    "name": "인테리어",
+    "photo": "img/s112_in.jpg"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 12
+ },
+ {
+  "id": "j13",
+  "cat": "pkg",
+  "name": "틴케이스 원형 (R120)",
+  "spec": "원형 틴케이스",
+  "unit": "개",
+  "min": 50,
+  "per": "디자인별 50개부터",
+  "lead": 5,
+  "leadLabel": "3~5일",
+  "photo": "img/r120_pg.jpg",
+  "optLabel": "디자인",
+  "options": [
+   {
+    "id": "r1",
+    "name": "풍경",
+    "photo": "img/r120_pg.jpg"
+   },
+   {
+    "id": "r2",
+    "name": "캐릭터",
+    "photo": "img/r120_ch.jpg"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 13
+ },
+ {
+  "id": "j15",
+  "cat": "pkg",
+  "name": "틴케이스 은색 간지",
+  "spec": "틴케이스용 은색 간지",
+  "unit": "개",
+  "min": 2000,
+  "per": "디자인별 2,000개부터",
+  "lead": 22,
+  "leadLabel": "약 한 달",
+  "photo": "img/silver_gift2.jpg",
+  "optLabel": "디자인",
+  "options": [
+   {
+    "id": "g1",
+    "name": "제롱 기프트세트용",
+    "photo": "img/silver_gift2.jpg"
+   },
+   {
+    "id": "g2",
+    "name": "키높이 받침대",
+    "photo": "img/silver_kinopi.jpg"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 15
+ },
+ {
+  "id": "j18",
+  "cat": "uniform",
+  "name": "캡모자",
+  "spec": "유니폼 · 제롱쿠키 로고",
+  "unit": "개",
+  "min": 10,
+  "per": "10개부터",
+  "lead": 15,
+  "leadLabel": "2~3주",
+  "photo": "img/cap_blue.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 18
+ },
+ {
+  "id": "j19",
+  "cat": "uniform",
+  "name": "티셔츠 제작",
+  "spec": "유니폼 · 흰색 티셔츠",
+  "unit": "장",
+  "min": 1,
+  "choices": [
+   1,
+   3,
+   5,
+   7,
+   9
+  ],
+  "per": "사이즈별 1·3·5·7·9장",
+  "lead": 15,
+  "leadLabel": "2~3주",
+  "photo": "img/tshirt.jpg",
+  "optLabel": "사이즈",
+  "options": [
+   {
+    "id": "S",
+    "name": "S"
+   },
+   {
+    "id": "M",
+    "name": "M"
+   },
+   {
+    "id": "L",
+    "name": "L"
+   },
+   {
+    "id": "XL",
+    "name": "XL"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 19
+ },
+ {
+  "id": "j20",
+  "cat": "uniform",
+  "name": "앞치마",
+  "spec": "유니폼 · 베이커 앞치마",
+  "unit": "개",
+  "min": 5,
+  "per": "5개부터",
+  "lead": 8,
+  "leadLabel": "10일",
+  "photo": "img/apron.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 20
+ },
+ {
+  "id": "j17",
+  "cat": "etc",
+  "name": "명함",
+  "spec": "고급지 107×77mm · 양면",
+  "unit": "매",
+  "min": 200,
+  "per": "200매부터",
+  "lead": 10,
+  "leadLabel": "2주 이상",
+  "leadPlus": true,
+  "photo": "img/card.jpg",
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 17
+ },
+ {
+  "id": "j21",
+  "cat": "etc",
+  "name": "각대봉투",
+  "spec": "18×9×5.5cm",
+  "unit": "매",
+  "min": 200,
+  "choices": [
+   200,
+   400,
+   600,
+   800,
+   2000
+  ],
+  "per": "색상별 200매부터",
+  "lead": null,
+  "photo": "img/envelope.jpg",
+  "optLabel": "색상",
+  "options": [
+   {
+    "id": "e1",
+    "name": "파란색"
+   },
+   {
+    "id": "e2",
+    "name": "노란색"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 21
+ },
+ {
+  "id": "j22",
+  "cat": "etc",
+  "name": "제롱쿠키 포장용 비닐",
+  "spec": "쿠키 포장용 비닐",
+  "unit": "장",
+  "min": 12000,
+  "per": "색상별 12,000장(40묶음)부터",
+  "lead": 22,
+  "leadLabel": "한 달 이상",
+  "leadPlus": true,
+  "photo": "img/vinyl.jpg",
+  "optLabel": "색상",
+  "options": [
+   {
+    "id": "v1",
+    "name": "블루",
+    "photo": "img/vinyl_blue.jpg"
+   },
+   {
+    "id": "v2",
+    "name": "실버",
+    "photo": "img/vinyl_silver.jpg"
+   }
+  ],
+  "on": true,
+  "stores": [
+   "jerong-aewol"
+  ],
+  "sort": 22
+ }
+]
